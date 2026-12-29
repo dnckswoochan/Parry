@@ -52,7 +52,7 @@ class GameState extends State<Game>
       last = now;
       if (mode == 'pause') return;
       setState(() {
-        time += dt * (d.rest > 0 && d.combo > 0 ? 0.18 : 1);
+        time += dt * (mode == 'fight' && d.rest > 0 && d.combo > 0 ? 0.18 : 1);
         if (mode == 'fight') {
           if (d.over) {
             d.rest -= dt;
@@ -383,9 +383,25 @@ class Valley extends CustomPainter {
             : 0.0;
     for (int i = 0; i < 2; i++) {
       c.save();
-      c.translate(i == 0 ? 101 : 298 - 30 * lunge, 439);
+      final recoil = hit ? sin(pi * d.rest / (d.combo > 0 ? .48 : .65)) : 0.0;
+      c.translate(
+        i == 0
+            ? 101 - (d.combo == 0 ? 18 * recoil : 0)
+            : 298 - 30 * lunge + (d.combo > 0 ? 24 * recoil : 0),
+        439,
+      );
       if (i == 1) c.scale(-1, 1);
-      final cloth = i == 0 ? const Color(0xff285c60) : red;
+      final cloth =
+          i == 0
+              ? const Color(0xff285c60)
+              : const [
+                red,
+                Color(0xff922435),
+                Color(0xffc9e8ec),
+                Color(0xff8761ab),
+                Color(0xffe785a5),
+                gold,
+              ][d.stage];
       line(-8, -30, -28, 0, 10, ink);
       line(0, -29, 18, 0, 10, ink);
       c.translate(0, 2 * sin(t * 3 + i));
